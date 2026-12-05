@@ -26,8 +26,7 @@ struct MenuIconTests {
 
     static let badgeFiles: [StatusMark.Badge: String] = [
         .english: "macos/Assets/rustkey-badge-en.svg",
-        .vietnameseTelex: "macos/Assets/rustkey-badge-vi-telex.svg",
-        .vietnameseVNI: "macos/Assets/rustkey-badge-vi-vni.svg",
+        .vietnamese: "macos/Assets/rustkey-badge-vi.svg",
     ]
 
     static func loadedBadges() -> [StatusMark.Badge: NSImage] {
@@ -42,10 +41,13 @@ struct MenuIconTests {
                 continue
             }
             failures += check(image.isTemplate, "the \(badge) badge is not a template")
-            failures += check(image.size == NSSize(width: 16, height: 16), "the \(badge) badge is \(image.size)")
+            failures += check(
+                image.size.height == 16 && abs(image.size.width - 16 * 1233.839 / 400) < 0.01,
+                "the \(badge) badge is \(image.size)"
+            )
         }
         failures += check(
-            StatusMark.Badge.allCases.map(\.resource) == ["StatusBadge-en", "StatusBadge-vi-telex", "StatusBadge-vi-vni"],
+            StatusMark.Badge.allCases.map(\.resource) == ["StatusBadge-en", "StatusBadge-vi"],
             "the badges' bundle names are \(StatusMark.Badge.allCases.map(\.resource))"
         )
         failures += check(
@@ -67,11 +69,9 @@ struct MenuIconTests {
                 failures += check(false, "the \(badge) badge file is missing")
                 continue
             }
-            let opacities = text.components(separatedBy: "fill-opacity=\"").dropFirst().map { String($0.prefix { $0 != "\"" }) }
-            let expected = badge == .english ? ["0.5"] : ["0.5", "0.75"]
-            failures += check(opacities == expected, "the \(badge) badge's opacities are \(opacities)")
+            failures += check(!text.contains("opacity"), "the \(badge) badge is not solid")
             let paths = count("<path ", in: text)
-            failures += check(paths == expected.count, "the \(badge) badge has \(paths) paths")
+            failures += check(paths == 2, "the \(badge) badge has \(paths) paths")
             failures += check(
                 count("fill-rule=\"evenodd\"", in: text) == paths,
                 "the \(badge) badge's letters are not holes"
@@ -129,27 +129,21 @@ struct MenuIconTests {
     static func contentFailures() -> Int {
         var failures = 0
         let badges = loadedBadges()
-        let cases: [(InputMode, InputMethod, StatusMark.Badge)] = [
-            (.english, .telex, .english),
-            (.english, .vni, .english),
-            (.vietnamese, .telex, .vietnameseTelex),
-            (.vietnamese, .vni, .vietnameseVNI),
-        ]
-        for (mode, method, badge) in cases {
-            switch StatusMark.content(for: mode, method: method, badges: badges, showBadge: true) {
+        for (mode, badge) in [(InputMode.english, StatusMark.Badge.english), (.vietnamese, .vietnamese)] {
+            switch StatusMark.content(for: mode, badges: badges, showBadge: true) {
             case .image(let image):
-                failures += check(image === badges[badge], "\(mode) with \(method) does not show the \(badge) badge")
+                failures += check(image === badges[badge], "\(mode) does not show the \(badge) badge")
             case .title(let title):
-                failures += check(false, "the badge is on but \(mode) with \(method) shows \(title)")
+                failures += check(false, "the badge is on but \(mode) shows \(title)")
             }
         }
-        if case .title("EN") = StatusMark.content(for: .english, method: .telex, badges: badges, showBadge: false) {
+        if case .title("EN") = StatusMark.content(for: .english, badges: badges, showBadge: false) {
         } else {
             failures += check(false, "the badge is off but the item is not the text EN")
         }
         var missing = badges
-        missing[.vietnameseVNI] = nil
-        if case .title("VI") = StatusMark.content(for: .vietnamese, method: .vni, badges: missing, showBadge: true) {
+        missing[.vietnamese] = nil
+        if case .title("VI") = StatusMark.content(for: .vietnamese, badges: missing, showBadge: true) {
         } else {
             failures += check(false, "a missing badge is not the text VI")
         }
@@ -173,10 +167,7 @@ struct MenuIconTests {
         }
 
         state.setMode(.vietnamese)
-        state.setInputMethod(.vni)
-        failures += check(shows(.vietnameseVNI), "switching to VNI did not show the VNI badge")
-        state.setInputMethod(.telex)
-        failures += check(shows(.vietnameseTelex), "switching to Telex did not show the Telex badge")
+        failures += check(shows(.vietnamese) && last?.0 == .vietnamese, "switching to Vietnamese did not show the VI badge")
         state.setMode(.english)
         failures += check(shows(.english) && last?.0 == .english, "switching to English did not show the EN badge")
         state.setShowMark(false)

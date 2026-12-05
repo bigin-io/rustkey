@@ -16,7 +16,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Settings → Shortcuts → Change… sets your own language switch: a chord such as Control+Shift+Z, or a tap of modifiers alone such as Control+Shift ([record](docs/sdlc/changes/2026-12-05-m-custom-shortcut.md)).
 - Settings → Typing → Capitalize sentences puts a capital letter after `.`, `!` or `?` and a space, or after Return; off by default ([record](docs/sdlc/changes/2026-12-05-m-sentence-capitals.md)).
 - Settings → General → Interface language shows Rustkey in Tiếng Việt or English whatever the Mac's language ([record](docs/sdlc/changes/2026-12-05-m-interface-language.md)).
-- The menu bar shows a language badge, `EN` or `VI` over `TELEX` or `VNI`, that takes the menu bar's colour ([record](docs/sdlc/changes/2026-12-05-s-menu-badges.md)).
+- The menu bar shows the RK mark beside an `EN` or `VI` badge that takes the menu bar's colour ([record](docs/sdlc/changes/2026-12-05-s-menu-badges.md)).
 
 ### Fixed
 

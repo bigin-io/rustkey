@@ -50,7 +50,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/Rustkey.icns "$app/Contents/Resources/Rustkey.icns"
-for badge in en vi-telex vi-vni; do
+for badge in en vi; do
     cp "macos/Assets/rustkey-badge-$badge.svg" "$app/Contents/Resources/StatusBadge-$badge.svg"
 done
 cp LICENSE ATTRIBUTION.md "$app/Contents/Resources/"

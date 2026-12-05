@@ -74,8 +74,8 @@ make notarize
 
 ## Menu bar and Settings
 
-Rustkey shows a badge for the frontmost app's language: `EN`, or `VI` with
-`TELEX` or `VNI` under it for the input method. It takes the menu bar's colour.
+Rustkey shows its RK mark beside a badge for the frontmost app's language,
+`EN` or `VI`. It takes the menu bar's colour.
 Terminals, IDEs and Adobe apps start in English; choosing a language in the
 menu remembers it for that app, and the switch shortcut (Option+Z unless you
 choose another) or a tap of the Globe (fn) key toggles the current app. A

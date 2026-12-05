@@ -2,18 +2,16 @@ import AppKit
 import Combine
 
 enum StatusMark {
-    static let size: CGFloat = 16
+    static let height: CGFloat = 16
 
     enum Badge: String, CaseIterable {
         case english = "en"
-        case vietnameseTelex = "vi-telex"
-        case vietnameseVNI = "vi-vni"
+        case vietnamese = "vi"
 
-        init(mode: InputMode, method: InputMethod) {
-            switch (mode, method) {
-            case (.english, _): self = .english
-            case (.vietnamese, .telex): self = .vietnameseTelex
-            case (.vietnamese, .vni): self = .vietnameseVNI
+        init(mode: InputMode) {
+            switch mode {
+            case .english: self = .english
+            case .vietnamese: self = .vietnamese
             }
         }
 
@@ -27,7 +25,7 @@ enum StatusMark {
             return nil
         }
         image.isTemplate = true
-        image.size = NSSize(width: size, height: size)
+        image.size = NSSize(width: height * image.size.width / image.size.height, height: height)
         return image
     }
 
@@ -38,11 +36,10 @@ enum StatusMark {
 
     static func content(
         for mode: InputMode,
-        method: InputMethod,
         badges: [Badge: NSImage],
         showBadge: Bool
     ) -> Content {
-        guard showBadge, let badge = badges[Badge(mode: mode, method: method)] else {
+        guard showBadge, let badge = badges[Badge(mode: mode)] else {
             return .title(title(for: mode))
         }
         return .image(badge)
@@ -54,9 +51,9 @@ enum StatusMark {
         of state: AppState,
         badges: [Badge: NSImage]
     ) -> AnyPublisher<(InputMode, Content), Never> {
-        state.$mode.combineLatest(state.$inputMethod, state.$showMark)
-            .map { mode, method, showBadge in
-                (mode, content(for: mode, method: method, badges: badges, showBadge: showBadge))
+        state.$mode.combineLatest(state.$showMark)
+            .map { mode, showBadge in
+                (mode, content(for: mode, badges: badges, showBadge: showBadge))
             }
             .eraseToAnyPublisher()
     }

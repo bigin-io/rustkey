@@ -4,23 +4,24 @@
 
 **Request (verbatim):** "/Users/tammai/Documents/rk-en.svg/Users/tammai/Documents/rk-vi-telex.svg/Users/tammai/Documents/rk-vi-vni.svg i want to change menubar EN/VI with these svg, color adapt with macos"
 
-The user designed three badges: EN, and VI with TELEX or VNI underneath. They replace the RK mark followed by `VI`/`EN` text, and they must follow the menu bar's colour (light, dark, the highlighted item), as the current mark does. The user chose (2026-12-05) "Badge or plain text": the badge by default, and plain `VI`/`EN` text when the Settings toggle is off. It is the menu-bar indicator of prd.md § 6.1.
+The user designed the badges, then replaced the first design (2026-12-05: "/Users/tammai/Documents/deepseek-harness/rk-en.svg/Users/tammai/Documents/deepseek-harness/rk-vi.svg replace with these new mark"). The current design is the RK mark beside a rounded box with EN or VI in it, one per language. The badge replaces the RK mark followed by `VI`/`EN` text. It must follow the menu bar's colour (light, dark, the highlighted item), as the current mark does. The user chose (2026-12-05) "Badge or plain text": the badge by default, and plain `VI`/`EN` text when the Settings toggle is off. It is the menu-bar indicator of prd.md § 6.1.
 
 ## Decisions
 
 | Decision | Ruled out | Why |
 |---|---|---|
-| The badges are template images: the letters are cut out of the box as transparent holes (one even-odd path), and the box keeps the user's shades as alpha: 50% for the box, 75% for the TELEX/VNI band, where the user's SVGs layer two 50% fills. The band starts at 320/512 rather than 312, so at 16 pt the two fills meet on a pixel edge (10 pt) instead of leaving a lighter hairline | Drawing the SVGs as they are (white letters on a 50% black box) | A template is tinted by alpha alone, so white letters would take the same tint as the box and disappear; cut-out letters show the menu bar through them, the way macOS draws its own input-source badges |
-| The template SVGs live in `macos/Assets/` (`rustkey-badge-en.svg`, `rustkey-badge-vi-telex.svg`, `rustkey-badge-vi-vni.svg`), made from the user's files with their paths translated into one coordinate space; `build.sh` copies them into the app | Converting at run time | The app loads them the way it loads the RK mark today (`NSImage(contentsOf:)`), and the files stay reviewable |
-| The badge follows the language and the input method: EN in English; VI with TELEX or VNI in Vietnamese. It is 16 pt square | A badge that ignores the method | The user drew one VI badge per method |
-| The toggle stays, renamed "Show the language badge" ("Hiện biểu tượng ngôn ngữ"), stored under the same key `rustkey.showMark`; off shows `VI`/`EN` as text as today. The RK mark is no longer used in the menu bar | Removing the toggle | The user's choice; the stored value carries over |
-| The accessibility label stays "Rustkey: Vietnamese" / "Rustkey: English" | Reading out the method | The method is a setting, not the state the item reports |
+| The badges are template images. The RK mark is one even-odd path and the box another; the EN or VI letters are cut out of the box as transparent holes. Everything is solid black | Drawing the SVGs as they are (white letters on a black box) | A template is tinted by alpha alone, so white letters would take the box's tint and disappear. Cut-out letters show the menu bar through them, the way macOS draws its own input-source badges |
+| The template SVGs live in `macos/Assets/` (`rustkey-badge-en.svg`, `rustkey-badge-vi.svg`), made from the user's files with their paths moved into one coordinate space; `build.sh` copies them into the app as `StatusBadge-en.svg` and `StatusBadge-vi.svg` | Converting at run time | The app loads them the way it loaded the RK mark (`NSImage(contentsOf:)`), and the files stay reviewable |
+| The badge is 16 pt high and keeps the drawing's width (1233.839 × 400, so about 49 pt) | 12 pt, the old mark's height | The box's letters are the only text; at 12 pt they would be under 6 pt tall |
+| One badge per language, whatever the input method | A badge per method (the first design) | The user's new design has two badges |
+| The toggle stays, renamed "Show the language badge" ("Hiện biểu tượng ngôn ngữ"), on the same stored key `rustkey.showMark`. Off shows `VI`/`EN` as text, as today | Removing the toggle | The user's choice; the stored value carries over |
+| The accessibility label stays "Rustkey: Vietnamese" / "Rustkey: English" | — | It already names what the badge shows |
 
 ## Acceptance criteria
 
-- **AC-001** Given the three badge files, then each loads as a 16 pt square template image and the built app bundles each one; a missing file doesn't load.
-- **AC-002** Given each badge file, then it is one or two even-odd paths in black: the EN and VI boxes at 50% opacity, the TELEX/VNI band at 75%, with no white fill, so the letters are holes.
-- **AC-003** Given the language, the input method and the toggle, then the menu bar shows the EN badge in English, the VI+TELEX badge with Telex and the VI+VNI badge with VNI, and the text `VI`/`EN` with the toggle off or a badge missing; it changes when the method changes.
+- **AC-001** Given the two badge files, then each loads as a 16 pt high template image with the drawing's aspect ratio, and the built app bundles each one; a missing file doesn't load.
+- **AC-002** Given each badge file, then it is two even-odd paths in solid black, with no white fill and no opacity, so the letters are holes.
+- **AC-003** Given the language and the toggle, then the menu bar shows the EN badge in English and the VI badge in Vietnamese, and the text `VI`/`EN` with the toggle off or a badge missing; it changes when the language or the toggle changes.
 - **AC-004** Given Settings → General, then the toggle reads "Show the language badge" in English and "Hiện biểu tượng ngôn ngữ" in Vietnamese, and the badges look right in the light and dark menu bar.
 
 ## Acceptance tests
@@ -34,9 +35,9 @@ The user designed three badges: EN, and VI with TELEX or VNI underneath. They re
 
 ## Definition of Done
 
-- [x] README and docs updated where behaviour or the privacy claims changed — README (menu bar, Settings toggle), design-system.md (Icons, Color exception, Layout, Components, fixed term), CHANGELOG; no privacy claim changed
+- [x] README and docs updated where behaviour or the privacy claims changed — README (menu bar, Settings toggle), design-system.md (Icons, Layout, Components, fixed term), CHANGELOG; no privacy claim changed
 - [x] The change's record links the PRD section it implements — ## Why: prd.md § 6.1
-- [x] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists) — the three badges rendered as the menu bar tints a template (light, dark, highlight, 2x) and checked by eye; the built app bundles them (`scripts/test-menu-icon.sh`)
+- [x] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists) — the two badges rendered as the menu bar tints a template (light, dark, highlight, 2x) and checked by eye; the built app bundles them (`scripts/test-menu-icon.sh`)
 
 ## Must never break
 
@@ -47,9 +48,11 @@ The user designed three badges: EN, and VI with TELEX or VNI underneath. They re
 ## Out of scope
 
 - Changing the app icon or the RK mark asset itself (it stays in `macos/Assets/` for the app icon work).
-- A badge for other input methods than Telex and VNI.
+- A badge that shows the input method.
 
 ## Review
+
+**Rework (2026-12-05):** after round 2 passed and PR #26 opened, the user replaced the design (RK mark + EN/VI box, no per-method badges). The rounds below reviewed the first design; the rework is reviewed in round 3.
 
 **What fired:** Code (the diff spans many source files) and UI (`macos/Sources/**`). Security didn't fire: risk is low, and no untrusted input. Both ran without asking (low risk).
 
@@ -77,3 +80,10 @@ The user designed three badges: EN, and VI with TELEX or VNI underneath. They re
 **Manual check (AC-004):** the badges were rendered as the menu bar tints a template (light, dark and the highlight, at 2x) and checked by eye. The letters are clear holes and there is no seam. The copy is covered by `scripts/test-localization.sh`. `scripts/test-shell.sh` passes.
 
 **Lessons filed:** none new.
+
+**Round 3 (the rework).** `sdlc:code-reviewer` PASS. The conversion matches the user's files point for point, and no reference to the first design remains.
+- Fixed: F1, a stale "three badges" in the Definition of Done.
+- Left:
+  - L1: about 49 pt is wide for a menu-bar item, and on a notched Mac a full bar hides it sooner. It is the user's drawing, kept at its own proportions.
+  - L2: the state file's Handoff and Tasks describe the first design. The record above and the Deviations are current.
+- Manual check (AC-004): both badges rendered in a 22 pt bar (light, dark, highlight, at 2x) and checked by eye. `scripts/test-shell.sh` passes.

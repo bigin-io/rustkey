@@ -10,7 +10,7 @@ Started: 2026-12-05
 Base: 8db2bd0
 Owner: tammai.it@gmail.com
 Tool: claude-code
-Verified: 8db2bd0 tree b43986a63cee3ee1caa16a1fa01f7f95cafba877
+Verified: ce96aba tree 7b7cc92e229f0f6c49d63355fa3dedb90c8ab63f
 Current: Stage 4 – Ship
 
 ## Stages
@@ -48,6 +48,8 @@ inline: this session builds it, one part
 - 2026-12-05 test-change macos/Tests/MenuIconTests.swift What: the badge file checks count substrings instead of using regex literals. Why: swiftc here doesn't enable bare-slash regex, so the literals didn't compile. Effect: the same assertions on opacities, paths, even-odd and colour
 - 2026-12-05 test-change macos/Tests/MenuIconTests.swift What: observationFailures drives AppState and checks the item follows a method change; the badges' bundle names are pinned; test messages say badge. Why: review round 1 H1, M1, F1. Effect: AC-003's 'changes when the method changes' is now tested
 - 2026-12-05 scope scripts/test-menu-icon.sh What: builds the app and checks the three StatusBadge files are bundled. Why: review round 1 M1, the item falls back to text silently. Effect: test-menu-icon.sh now runs make app
+- 2026-12-05 test-change macos/Tests/MenuIconTests.swift What: two badges (EN, VI) at 16 pt high with the drawing's aspect, solid black, chosen by language; the method checks are gone. Why: the user replaced the design with RK mark + EN/VI badges. Effect: AC-001..003 test the new design
+- 2026-12-05 scope macos/Assets/rustkey-badge-vi.svg What: replaces rustkey-badge-vi-telex.svg and rustkey-badge-vi-vni.svg. Why: the user's new design has one VI badge. Effect: the app bundles StatusBadge-en.svg and StatusBadge-vi.svg
 
 ## Open questions
 -
