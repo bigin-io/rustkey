@@ -12,14 +12,14 @@ The user designed the badges, then replaced the first design (2026-12-05: "/User
 |---|---|---|
 | The badges are template images. The RK mark is one even-odd path and the box another; the EN or VI letters are cut out of the box as transparent holes. Everything is solid black | Drawing the SVGs as they are (white letters on a black box) | A template is tinted by alpha alone, so white letters would take the box's tint and disappear. Cut-out letters show the menu bar through them, the way macOS draws its own input-source badges |
 | The template SVGs live in `macos/Assets/` (`rustkey-badge-en.svg`, `rustkey-badge-vi.svg`), made from the user's files with their paths moved into one coordinate space; `build.sh` copies them into the app as `StatusBadge-en.svg` and `StatusBadge-vi.svg` | Converting at run time | The app loads them the way it loaded the RK mark (`NSImage(contentsOf:)`), and the files stay reviewable |
-| The badge is 16 pt high and keeps the drawing's width (1233.839 × 400, so about 49 pt) | 12 pt, the old mark's height | The box's letters are the only text; at 12 pt they would be under 6 pt tall |
+| The badge is 12 pt high, the old mark's height, and keeps the drawing's width (1233.839 × 400, so about 37 pt) | 16 pt (about 49 pt wide) | The user chose 12 pt (2026-12-05: "12pt only") after seeing 16 pt |
 | One badge per language, whatever the input method | A badge per method (the first design) | The user's new design has two badges |
 | The toggle stays, renamed "Show the language badge" ("Hiện biểu tượng ngôn ngữ"), on the same stored key `rustkey.showMark`. Off shows `VI`/`EN` as text, as today | Removing the toggle | The user's choice; the stored value carries over |
 | The accessibility label stays "Rustkey: Vietnamese" / "Rustkey: English" | — | It already names what the badge shows |
 
 ## Acceptance criteria
 
-- **AC-001** Given the two badge files, then each loads as a 16 pt high template image with the drawing's aspect ratio, and the built app bundles each one; a missing file doesn't load.
+- **AC-001** Given the two badge files, then each loads as a 12 pt high template image with the drawing's aspect ratio, and the built app bundles each one; a missing file doesn't load.
 - **AC-002** Given each badge file, then it is two even-odd paths in solid black, with no white fill and no opacity, so the letters are holes.
 - **AC-003** Given the language and the toggle, then the menu bar shows the EN badge in English and the VI badge in Vietnamese, and the text `VI`/`EN` with the toggle off or a badge missing; it changes when the language or the toggle changes.
 - **AC-004** Given Settings → General, then the toggle reads "Show the language badge" in English and "Hiện biểu tượng ngôn ngữ" in Vietnamese, and the badges look right in the light and dark menu bar.
@@ -87,3 +87,5 @@ The user designed the badges, then replaced the first design (2026-12-05: "/User
   - L1: about 49 pt is wide for a menu-bar item, and on a notched Mac a full bar hides it sooner. It is the user's drawing, kept at its own proportions.
   - L2: the state file's Handoff and Tasks describe the first design. The record above and the Deviations are current.
 - Manual check (AC-004): both badges rendered in a 22 pt bar (light, dark, highlight, at 2x) and checked by eye. `scripts/test-shell.sh` passes.
+
+**Round 4 (height).** The user asked for 12 pt ("12pt only"). One constant, its test and the docs changed. That is too small to need another reviewer, so I checked the diff myself. Round 3's L1 (the item's width) goes away: it is now about 37 pt wide.

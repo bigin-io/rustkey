@@ -10,7 +10,7 @@ Started: 2026-12-05
 Base: 8db2bd0
 Owner: tammai.it@gmail.com
 Tool: claude-code
-Verified: ce96aba tree 7b7cc92e229f0f6c49d63355fa3dedb90c8ab63f
+Verified: d50a50e tree 21e34a85553c32745079ea29c7e77e2770c7af2d
 Current: Stage 4 – Ship
 
 ## Stages
@@ -50,6 +50,7 @@ inline: this session builds it, one part
 - 2026-12-05 scope scripts/test-menu-icon.sh What: builds the app and checks the three StatusBadge files are bundled. Why: review round 1 M1, the item falls back to text silently. Effect: test-menu-icon.sh now runs make app
 - 2026-12-05 test-change macos/Tests/MenuIconTests.swift What: two badges (EN, VI) at 16 pt high with the drawing's aspect, solid black, chosen by language; the method checks are gone. Why: the user replaced the design with RK mark + EN/VI badges. Effect: AC-001..003 test the new design
 - 2026-12-05 scope macos/Assets/rustkey-badge-vi.svg What: replaces rustkey-badge-vi-telex.svg and rustkey-badge-vi-vni.svg. Why: the user's new design has one VI badge. Effect: the app bundles StatusBadge-en.svg and StatusBadge-vi.svg
+- 2026-12-05 test-change macos/Tests/MenuIconTests.swift What: the badge size check is 12 pt high. Why: the user asked for 12 pt only. Effect: AC-001 checks 12 pt
 
 ## Open questions
 -

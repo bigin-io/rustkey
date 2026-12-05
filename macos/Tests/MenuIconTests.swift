@@ -42,7 +42,7 @@ struct MenuIconTests {
             }
             failures += check(image.isTemplate, "the \(badge) badge is not a template")
             failures += check(
-                image.size.height == 16 && abs(image.size.width - 16 * 1233.839 / 400) < 0.01,
+                image.size.height == 12 && abs(image.size.width - 12 * 1233.839 / 400) < 0.01,
                 "the \(badge) badge is \(image.size)"
             )
         }

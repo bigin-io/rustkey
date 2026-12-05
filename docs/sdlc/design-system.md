@@ -60,7 +60,7 @@ its own.
   (ready, awaiting approval, refused to add or remove, or a copy outside
   Applications, where the toggle is disabled). A change to these rows refits
   the window, as About's update result does.
-- The menu bar item is one template image, 16 pt high (about 49 pt wide): the
+- The menu bar item is one template image, 12 pt high (about 37 pt wide): the
   RK mark beside a rounded box with the frontmost app's language, `EN` or `VI`
   (`macos/Assets/rustkey-badge-en.svg` and `-vi.svg`, bundled as
   `StatusBadge-en.svg` and `StatusBadge-vi.svg`). The letters are holes in the

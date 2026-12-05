@@ -2,7 +2,7 @@ import AppKit
 import Combine
 
 enum StatusMark {
-    static let height: CGFloat = 16
+    static let height: CGFloat = 12
 
     enum Badge: String, CaseIterable {
         case english = "en"
