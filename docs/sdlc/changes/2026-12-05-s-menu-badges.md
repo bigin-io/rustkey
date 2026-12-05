@@ -89,3 +89,5 @@ The user designed the badges, then replaced the first design (2026-12-05: "/User
 - Manual check (AC-004): both badges rendered in a 22 pt bar (light, dark, highlight, at 2x) and checked by eye. `scripts/test-shell.sh` passes.
 
 **Round 4 (height).** The user asked for 12 pt ("12pt only"). One constant, its test and the docs changed. That is too small to need another reviewer, so I checked the diff myself. Round 3's L1 (the item's width) goes away: it is now about 37 pt wide.
+
+**Round 5 (letter position).** The user sent adjusted files: the EN and VI letters move to (741.285, 10.841) and (817.287, 10.841), centred in the box at (953.8, 200). Only the two assets changed, so no reviewer was needed. I rendered them at 12 pt on light, dark and highlight bars.
