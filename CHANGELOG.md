@@ -13,6 +13,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - VNI input: digits after the letters add the marks (`a1` → á, `d9` → đ); choose it in Settings → Typing (#19).
 - The menu, Settings and alerts are in Vietnamese on a Mac set to Vietnamese ([record](docs/sdlc/changes/2026-12-05-m-vietnamese-ui.md)).
 - Your own abbreviations: Settings → Typing → Abbreviations edits the list, which starts as the built-ins, and imports or exports it as TSV ([record](docs/sdlc/changes/2026-12-05-m-user-abbreviations.md)).
+- Settings → Shortcuts → Change… sets your own language switch: a chord such as Control+Shift+Z, or a tap of modifiers alone such as Control+Shift ([record](docs/sdlc/changes/2026-12-05-m-custom-shortcut.md)).
 - Settings → Typing → Capitalize sentences puts a capital letter after `.`, `!` or `?` and a space, or after Return; off by default ([record](docs/sdlc/changes/2026-12-05-m-sentence-capitals.md)).
 - Settings → General → Interface language shows Rustkey in Tiếng Việt or English whatever the Mac's language ([record](docs/sdlc/changes/2026-12-05-m-interface-language.md)).
 

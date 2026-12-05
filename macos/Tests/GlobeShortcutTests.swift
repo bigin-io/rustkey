@@ -117,19 +117,19 @@ struct GlobeShortcutTests {
         let defaults = freshDefaults()
         let first = AppState(defaults: defaults)
         failures += check(
-            first.shortcuts == ShortcutSettings(optionZ: true, globe: true),
+            first.shortcuts == ShortcutSettings(custom: true, globe: true),
             "a fresh install did not have both shortcuts on: \(first.shortcuts)"
         )
-        first.setShortcuts(ShortcutSettings(optionZ: false, globe: true))
+        first.setShortcuts(ShortcutSettings(custom: false, globe: true))
         let second = AppState(defaults: defaults)
         failures += check(
-            second.shortcuts == ShortcutSettings(optionZ: false, globe: true),
+            second.shortcuts == ShortcutSettings(custom: false, globe: true),
             "Option+Z off was not remembered: \(second.shortcuts)"
         )
-        second.setShortcuts(ShortcutSettings(optionZ: true, globe: false))
+        second.setShortcuts(ShortcutSettings(custom: true, globe: false))
         let third = AppState(defaults: defaults)
         failures += check(
-            third.shortcuts == ShortcutSettings(optionZ: true, globe: false),
+            third.shortcuts == ShortcutSettings(custom: true, globe: false),
             "Globe off was not remembered: \(third.shortcuts)"
         )
 
@@ -138,7 +138,7 @@ struct GlobeShortcutTests {
         corrupt.set(["x"], forKey: "rustkey.shortcut.globe")
         let fallback = AppState(defaults: corrupt)
         failures += check(
-            fallback.shortcuts == ShortcutSettings(optionZ: true, globe: true),
+            fallback.shortcuts == ShortcutSettings(custom: true, globe: true),
             "corrupt shortcut values did not fall back to on: \(fallback.shortcuts)"
         )
         return failures
@@ -147,22 +147,22 @@ struct GlobeShortcutTests {
     static func hintFailures() -> Int {
         var failures = 0
         failures += check(
-            ShortcutHint.title(for: ShortcutSettings(optionZ: true, globe: true))
+            ShortcutHint.title(for: ShortcutSettings(custom: true, globe: true))
                 == "Option+Z or Globe (fn) switches the language",
             "hint with both on"
         )
         failures += check(
-            ShortcutHint.title(for: ShortcutSettings(optionZ: true, globe: false))
+            ShortcutHint.title(for: ShortcutSettings(custom: true, globe: false))
                 == "Option+Z switches the language",
             "hint with Option+Z only"
         )
         failures += check(
-            ShortcutHint.title(for: ShortcutSettings(optionZ: false, globe: true))
+            ShortcutHint.title(for: ShortcutSettings(custom: false, globe: true))
                 == "Globe (fn) switches the language",
             "hint with Globe only"
         )
         failures += check(
-            ShortcutHint.title(for: ShortcutSettings(optionZ: false, globe: false)) == nil,
+            ShortcutHint.title(for: ShortcutSettings(custom: false, globe: false)) == nil,
             "hint with both off"
         )
         return failures

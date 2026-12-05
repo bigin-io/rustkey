@@ -115,10 +115,22 @@ its own.
   language"), absent when both are off.
 - Settings' General tab: the "Menu bar" section holds one system `Toggle`, "Show the Rustkey
   mark", on by default.
-- Settings' Shortcuts tab: the "Switch language with" section holds a system `Toggle` per shortcut
-  ("Option+Z", "Globe (fn) key"), both on by default, and a footer telling the
-  user to set "Press 🌐 key to" to Do Nothing (the quoted macOS label is the
-  only place the glyph appears).
+- Settings' Shortcuts tab: the "Switch language with" section holds a system `Toggle` per shortcut,
+  both on by default: the chosen shortcut, labelled with its name ("Option+Z",
+  "Control+Shift": modifiers in the order Control, Option, Shift, Command, then
+  the key as the current layout prints it) beside `Button` "Change…"
+  (accessibility label "Change the shortcut"), then "Globe (fn) key". Change…
+  swaps that row for the prompt "Type a shortcut…" in `.secondary` and `Button`
+  "Cancel" (Escape cancels too, and so does leaving the tab or the window); a
+  refused shortcut beeps and replaces the prompt with its reason ("Add Control,
+  Option or Command", "Add another modifier to Command", "Tap two modifiers,
+  like Control+Shift", "Control+Option is VoiceOver's key"). VoiceOver hears the
+  prompt and each refusal as announcements. The name, `Button` "Change…" and the
+  switch (labelled with the name) are siblings in one row, not a button inside
+  the toggle's label. Recording a shortcut turns it on. A long name wraps,
+  so the window refits when the shortcut changes and when recording starts or
+  ends. A footer tells the user to set "Press 🌐 key to" to Do Nothing
+  (the quoted macOS label is the only place the glyph appears).
 - Settings' Learned Words tab shows "1 word learned" or "N words learned" and a
   system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
   words"). A `Section` footer states that the words are stored on this Mac and
@@ -167,7 +179,7 @@ its own.
   its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
 - Fixed terms: Kiểu gõ (input method), Dấu thanh (tone), Từ đã học (learned
-  words), Gõ tắt (abbreviations), Từ tắt (a shortcut), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
+  words), Gõ tắt (abbreviations), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
   "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), and Chung
   for the General tab (short, so the five toolbar tabs fit at 380 pt).
 

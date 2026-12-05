@@ -1,5 +1,7 @@
 /* Vietnamese. Keys are the English text; System Settings names follow macOS's own Vietnamese. */
 
+"%@ or Globe (fn) switches the language" = "Nhấn %@ hoặc phím Globe (fn) để chuyển ngôn ngữ";
+"%@ switches the language" = "Nhấn %@ để chuyển ngôn ngữ";
 "%lld apps" = "%lld ứng dụng";
 "%lld shortcuts" = "%lld từ tắt";
 "%lld words learned" = "Đã học %lld từ";
@@ -11,11 +13,17 @@
 "Abbreviations" = "Gõ tắt";
 "About" = "Giới thiệu";
 "Acknowledgments" = "Ghi công";
+"Add Control, Option or Command" = "Thêm Control, Option hoặc Command";
+"Add another modifier to Command" = "Thêm phím bổ trợ khác ngoài Command";
 "Add" = "Thêm";
+"Cancel recording the shortcut" = "Hủy ghi phím tắt";
+"Control+Option is VoiceOver's key" = "Control+Option là phím của VoiceOver";
 "Cancel" = "Hủy";
 "Capitals" = "Chữ hoa";
 "Capitalize sentences" = "Viết hoa đầu câu";
 "Capitalizes the first letter after . ! or ? and a space, or after Return. Not at the start of a field." = "Viết hoa chữ cái đầu sau dấu . ! hoặc ? và một khoảng trắng, hoặc sau Return. Không áp dụng ở đầu ô nhập.";
+"Change the shortcut" = "Đổi phím tắt";
+"Change…" = "Đổi…";
 "Check for Updates…" = "Kiểm tra cập nhật…";
 "Checking…" = "Đang kiểm tra…";
 "Clear" = "Xóa";
@@ -25,6 +33,7 @@
 "Done" = "Xong";
 "Download" = "Tải về";
 "Download Rustkey %@" = "Tải Rustkey %@";
+"Escape cancels too." = "Phím Escape cũng hủy.";
 "Edit abbreviations" = "Sửa danh sách từ tắt";
 "Edit…" = "Sửa…";
 "Edit remembered apps" = "Sửa các ứng dụng đã nhớ";
@@ -62,7 +71,9 @@
 "Rustkey can't read abbreviations.tsv, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak." = "Rustkey không đọc được abbreviations.tsv, nên đang dùng danh sách có sẵn. Lần thay đổi tới sẽ giữ tệp đó thành abbreviations.tsv.bak.";
 "Rustkey couldn't save your abbreviations. The previous list is still in use." = "Rustkey không lưu được danh sách từ tắt. Danh sách trước vẫn đang được dùng.";
 "Shortcut" = "Từ tắt";
+"Tap two modifiers, like Control+Shift" = "Nhấn hai phím bổ trợ, như Control+Shift";
 "That file isn't text Rustkey can read. Nothing was imported." = "Rustkey không đọc được tệp đó. Chưa nhập mục nào.";
+"Type a shortcut…" = "Nhấn tổ hợp phím…";
 "Your own shortcuts and changes are removed." = "Các từ tắt và thay đổi của bạn sẽ bị xóa.";
 "macOS did not let Rustkey read the keyboard. Check that Rustkey is turned on in System Settings → Privacy & Security → Accessibility, then open Rustkey again." = "macOS không cho Rustkey đọc bàn phím. Hãy kiểm tra Rustkey đã được bật trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng, rồi mở lại Rustkey.";
 "macOS didn't add Rustkey to Login Items. Try again, or add it in System Settings → General → Login Items." = "macOS chưa thêm Rustkey vào Mục đăng nhập. Hãy thử lại, hoặc thêm trong Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập.";
@@ -80,8 +91,6 @@
 "Open System Settings" = "Mở Cài đặt hệ thống";
 "Open-source notices" = "Thông báo mã nguồn mở";
 "Opens in TextEdit" = "Mở bằng TextEdit";
-"Option+Z or Globe (fn) switches the language" = "Nhấn Option+Z hoặc phím Globe (fn) để chuyển ngôn ngữ";
-"Option+Z switches the language" = "Nhấn Option+Z để chuyển ngôn ngữ";
 "Quit" = "Thoát";
 "Quit Rustkey" = "Thoát Rustkey";
 "Remembered apps" = "Ứng dụng đã nhớ";

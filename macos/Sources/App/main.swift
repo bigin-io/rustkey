@@ -52,6 +52,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.onModeToggle = { state.toggleMode() }
         manager.onEscapeWord = { state.learn($0) }
         manager.shortcuts = { state.shortcuts }
+        manager.recordingShortcut = { state.recordingShortcut }
+        // Its own layout reader, so reading names never uses up the tap's layout-change signal.
+        let names = CurrentKeyLayout()
+        state.keyName = { keycode in
+            let ch = names.character(for: keycode, shift: false)
+            guard ch != 0, ch != KeyLayout.untranslatable, let scalar = Unicode.Scalar(ch) else {
+                return SwitchShortcut.usKey(keycode)
+            }
+            return String(Character(scalar))
+        }
         guard manager.start() else {
             fail(with: .tapFailed)
             return

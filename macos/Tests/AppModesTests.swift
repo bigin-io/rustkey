@@ -105,7 +105,7 @@ struct AppModesTests {
     static func shortcutFailures() -> Int {
         var failures = 0
         let z: UInt16 = 6
-        if !ModeShortcut.matches(keycode: z, flags: [.maskAlternate]) {
+        if !SwitchShortcut.optionZ.matches(keycode: z, flags: [.maskAlternate]) {
             print("FAIL Option+Z did not match")
             failures += 1
         }
@@ -114,15 +114,15 @@ struct AppModesTests {
             [.maskAlternate, .maskCommand],
             [.maskAlternate, .maskControl],
         ]
-        for flags in chords where ModeShortcut.matches(keycode: z, flags: flags) {
+        for flags in chords where SwitchShortcut.optionZ.matches(keycode: z, flags: flags) {
             print("FAIL a chord matched the shortcut")
             failures += 1
         }
-        if ModeShortcut.matches(keycode: z, flags: []) {
+        if SwitchShortcut.optionZ.matches(keycode: z, flags: []) {
             print("FAIL Z without Option matched")
             failures += 1
         }
-        if ModeShortcut.matches(keycode: 0, flags: [.maskAlternate]) {
+        if SwitchShortcut.optionZ.matches(keycode: 0, flags: [.maskAlternate]) {
             print("FAIL Option+A matched")
             failures += 1
         }

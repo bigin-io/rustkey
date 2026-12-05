@@ -76,7 +76,8 @@ make notarize
 
 Rustkey shows its RK mark followed by `VI` or `EN` for the frontmost app.
 Terminals, IDEs and Adobe apps start in English; choosing a language in the
-menu remembers it for that app, and Option+Z or a tap of the Globe (fn) key toggles the current app. A
+menu remembers it for that app, and the switch shortcut (Option+Z unless you
+choose another) or a tap of the Globe (fn) key toggles the current app. A
 Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer than half a
 second never toggles. The menu also holds Settings
 and Quit, and shows a lock with a hint while Secure Input is on. Opening Rustkey
@@ -89,12 +90,22 @@ a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the Rustkey mark (on by
 default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI) and the tone style (Old `hòa` / New
-`hoà`); Shortcuts which keys switch the language (Option+Z and Globe, both on by
-default); Learned Words the count and Clear; About the version, the license,
+`hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
+at first, and Globe, both on by default); Learned Words the count and Clear; About the version, the license,
 the open-source notices, a link to the source code and the update check. The
 license and the notices open in TextEdit (or your default text app). All settings are remembered across launches.
 macOS gives the Globe key its own action too, so set System Settings → Keyboard
 → "Press 🌐 key to" → Do Nothing to have Globe only switch Rustkey.
+
+Shortcuts → Change… records your own switch: press a chord such as
+Control+Shift+Z, or tap two or more modifiers alone, such as Control+Shift (the
+Unikey habit): press them together and let go within half a second with nothing
+else in between. A chord needs Control or Option, or Command with another
+modifier, since Shift+letter is typing and Command+letter is an app's menu
+command; a single modifier can't be a tap, and Control+Option alone is
+VoiceOver's key, so it's refused too. Escape cancels, and nothing switches
+the language while recording. A chord is taken from the app like Option+Z; a
+modifier tap still reaches the app, as Globe does.
 
 The menu, Settings and alerts are in Vietnamese when Vietnamese comes first in
 System Settings → General → Language & Region, and in English otherwise. To
@@ -255,8 +266,8 @@ have. Switching layouts takes effect on the next key and drops the word being
 typed. On a layout without Latin letters (Russian, Greek) every key passes
 through, so nothing changes while the menu still shows `VI`. Dead keys (AZERTY's
 `^`, QWERTZ's `´`) end the word: type a composed letter such as `ê` with the
-input method instead (Telex `ee`, VNI `e6`). The Option+Z shortcut stays on the key in the US Z position: the
-key labelled W on AZERTY and Y on QWERTZ.
+input method instead (Telex `ee`, VNI `e6`). A chord shortcut stays on its key's position, and Settings and the
+menu name it by the current layout: Option+Z shows as Option+W on AZERTY.
 
 ## Capitals
 

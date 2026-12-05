@@ -8,6 +8,7 @@ trap 'rm -f "$binary"' EXIT
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \

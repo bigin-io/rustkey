@@ -35,7 +35,7 @@ enum SettingsTab: CaseIterable {
         switch self {
         case .general: return AnyView(GeneralPane(state: state))
         case .typing: return AnyView(TypingPane(state: state))
-        case .shortcuts: return AnyView(ShortcutsPane(state: state))
+        case .shortcuts: return AnyView(ShortcutsPane(state: state, recording: ShortcutRecording(state: state)))
         case .learnedWords: return AnyView(LearnedWordsPane(state: state))
         case .about: return AnyView(AboutPane(updates: updates))
         }
@@ -653,19 +653,47 @@ struct AbbreviationsSheet: View {
 
 struct ShortcutsPane: View {
     @ObservedObject var state: AppState
+    @ObservedObject var recording: ShortcutRecording
 
     var body: some View {
         Form {
             Section {
-                Toggle(isOn: Binding(
-                    get: { state.shortcuts.optionZ },
-                    set: { state.setShortcuts(ShortcutSettings(optionZ: $0, globe: state.shortcuts.globe)) }
-                )) {
-                    Text(verbatim: "Option+Z")
+                if recording.active {
+                    HStack {
+                        Text(ShortcutCopy.prompt(recording.problem))
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Cancel") { recording.stop() }
+                            .accessibilityLabel("Cancel recording the shortcut")
+                            .accessibilityHint("Escape cancels too.")
+                    }
+                } else {
+                    // The button beside the switch, not in its label, so each is its own control.
+                    HStack {
+                        Text(verbatim: shortcutName)
+                        Spacer()
+                        Button("Change…") { recording.start() }
+                            .accessibilityLabel("Change the shortcut")
+                        Toggle(isOn: Binding(
+                            get: { state.shortcuts.custom },
+                            set: {
+                                var shortcuts = state.shortcuts
+                                shortcuts.custom = $0
+                                state.setShortcuts(shortcuts)
+                            }
+                        )) {
+                            Text(verbatim: shortcutName)
+                        }
+                        .labelsHidden()
+                    }
                 }
                 Toggle("Globe (fn) key", isOn: Binding(
                     get: { state.shortcuts.globe },
-                    set: { state.setShortcuts(ShortcutSettings(optionZ: state.shortcuts.optionZ, globe: $0)) }
+                    set: {
+                        var shortcuts = state.shortcuts
+                        shortcuts.globe = $0
+                        state.setShortcuts(shortcuts)
+                    }
                 ))
             } header: {
                 Text("Switch language with")
@@ -673,7 +701,119 @@ struct ShortcutsPane: View {
                 Text(ShortcutHint.globeNote)
             }
         }
+        // Another tab or a closed window ends recording; the window stays key across tabs.
+        .onDisappear { recording.stop() }
         .settingsPane()
+    }
+
+    private var shortcutName: String {
+        state.shortcuts.shortcut.name(key: state.keyName)
+    }
+}
+
+enum ShortcutCopy {
+    static func prompt(_ problem: SwitchShortcut.Problem?) -> String {
+        switch problem {
+        case nil:
+            return NSLocalizedString("Type a shortcut…", comment: "Recording the language-switch shortcut")
+        case .needsModifier:
+            return NSLocalizedString("Add Control, Option or Command", comment: "A refused shortcut")
+        case .commandAlone:
+            return NSLocalizedString("Add another modifier to Command", comment: "A refused shortcut")
+        case .needsTwoModifiers:
+            return NSLocalizedString("Tap two modifiers, like Control+Shift", comment: "A refused shortcut")
+        case .voiceOverKeys:
+            return NSLocalizedString("Control+Option is VoiceOver's key", comment: "A refused shortcut")
+        }
+    }
+}
+
+/// Records the language-switch shortcut from the keys pressed while Settings is key.
+final class ShortcutRecording: ObservableObject {
+    @Published private(set) var active = false
+    @Published private(set) var problem: SwitchShortcut.Problem?
+    private let state: AppState
+    private var recorder = ShortcutRecorder()
+    private var monitor: Any?
+    private var resignObserver: NSObjectProtocol?
+
+    init(state: AppState) {
+        self.state = state
+    }
+
+    // A monitor left behind would take every key in the app and keep the switch paused.
+    deinit {
+        stop()
+    }
+
+    func start() {
+        stop()
+        recorder = ShortcutRecorder()
+        active = true
+        state.setRecordingShortcut(true)
+        Self.announce(ShortcutCopy.prompt(nil))
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
+            self?.handle(event)
+            // Modifier changes still reach the window; keys are taken.
+            return event.type == .flagsChanged ? event : nil
+        }
+        // Leaving the window, or closing it, ends recording.
+        resignObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.stop() }
+    }
+
+    func stop() {
+        if let monitor {
+            NSEvent.removeMonitor(monitor)
+        }
+        monitor = nil
+        if let resignObserver {
+            NotificationCenter.default.removeObserver(resignObserver)
+        }
+        resignObserver = nil
+        problem = nil
+        if active {
+            active = false
+            state.setRecordingShortcut(false)
+        }
+    }
+
+    /// The row swaps without moving focus, so VoiceOver is told what it now says.
+    private static func announce(_ text: String) {
+        NSAccessibility.post(
+            element: NSApp.keyWindow as Any,
+            notification: .announcementRequested,
+            userInfo: [
+                .announcement: text,
+                .priority: NSAccessibilityPriorityLevel.high.rawValue,
+            ]
+        )
+    }
+
+    private func handle(_ event: NSEvent) {
+        // NSEvent's modifier bits are the CGEvent ones.
+        let flags = CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue))
+        let outcome = event.type == .keyDown
+            ? recorder.keyDown(keycode: event.keyCode, flags: flags)
+            : recorder.flagsChanged(flags: flags)
+        switch outcome {
+        case .waiting:
+            break
+        case .recorded(let shortcut):
+            var shortcuts = state.shortcuts
+            shortcuts.custom = true
+            shortcuts.shortcut = shortcut
+            state.setShortcuts(shortcuts)
+            stop()
+        case .refused(let reason):
+            problem = reason
+            // The prompt and the refusal look alike, so the refusal is heard too.
+            NSSound.beep()
+            Self.announce(ShortcutCopy.prompt(reason))
+        case .cancelled:
+            stop()
+        }
     }
 }
 
@@ -874,6 +1014,10 @@ final class SettingsWindowController: NSWindowController {
             state.$loginItemFailure.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             // The Abbreviations footer swaps its line for a longer message.
             state.$abbreviationProblem.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+            // A long shortcut name wraps, so the Shortcuts row changes height with
+            // the shortcut and when recording swaps it for the one-line prompt.
+            state.$shortcuts.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+            state.$recordingShortcut.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             // The restart row and footer come and go with the interface language.
             state.$interfaceLanguage.dropFirst().sink { [weak self] _ in self?.refit() },
         ]

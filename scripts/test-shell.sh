@@ -16,7 +16,9 @@ methods="$(mktemp "${TMPDIR:-/tmp}/rustkey-input-method-tests.XXXXXX")"
 language="$(mktemp "${TMPDIR:-/tmp}/rustkey-interface-language-tests.XXXXXX")"
 abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
 capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods" "$language" "$abbreviations" "$capitalize"' EXIT
+switch="$(mktemp "${TMPDIR:-/tmp}/rustkey-switch-shortcut-tests.XXXXXX")"
+shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -28,6 +30,7 @@ cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Sources/App/MenuContent.swift \
   macos/Tests/MenuTests.swift \
   -L rust/target/release -lrustkey_ffi \
@@ -37,6 +40,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
@@ -50,6 +54,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
@@ -63,6 +68,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
@@ -86,6 +92,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Tests/LearnedWordsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$learned"
@@ -94,6 +101,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Tests/AbbreviationsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$abbreviations"
@@ -102,14 +110,28 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Tests/CapitalizeTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$capitalize"
 "$capitalize"
 
+swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o "$switch"
+"$switch"
+
+swiftc -O \
+  -import-objc-header macos/Sources/Bridge/vietkey.h \
+  macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
+  macos/Sources/App/MenuContent.swift \
+  macos/Tests/ShortcutSettingsTests.swift \
+  -L rust/target/release -lrustkey_ffi \
+  -o "$shortcutSettings"
+"$shortcutSettings"
+
 sh ./scripts/test-login-item.sh
 sh ./scripts/test-app-list.sh
-swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o "$methods"
+swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o "$methods"
 "$methods"
 
 swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o "$notices"

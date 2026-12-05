@@ -15,6 +15,9 @@ final class EventTapManager {
     private var watchdog: TapWatchdog?
     private let processor = KeyProcessor()
     private var globe = GlobeShortcut()
+    private var modifierTap = ModifierTap()
+    /// Command, Shift, Option and Control, left and right.
+    private static let shortcutModifierKeycodes: Set<UInt16> = [54, 55, 56, 58, 59, 60, 61, 62]
     private var frontmost = AppIdentity(bundleID: nil, pid: 0)
     private var lastKeyApp: AppIdentity?
     private var observer: NSObjectProtocol?
@@ -23,7 +26,8 @@ final class EventTapManager {
     var onAppChange: ((String?) -> Void)?
     var onModeToggle: (() -> Void)?
     var onEscapeWord: ((String) -> Void)?
-    var shortcuts: () -> ShortcutSettings = { ShortcutSettings(optionZ: true, globe: true) }
+    var shortcuts: () -> ShortcutSettings = { ShortcutSettings(custom: true, globe: true) }
+    var recordingShortcut: () -> Bool = { false }
 
     func start() -> Bool {
         observeFrontmost()
@@ -51,6 +55,7 @@ final class EventTapManager {
             resetBuffer: { [weak self] in
                 self?.processor.reset()
                 self?.globe.reset()
+                self?.modifierTap.reset()
             }
         )
         self.watchdog = watchdog
@@ -154,11 +159,13 @@ final class EventTapManager {
             }
             processor.reset()
             globe.reset()
+            modifierTap.reset()
             return Unmanaged.passUnretained(event)
         }
 
         if EventTapInput.interruptsGlobe(type) {
             globe.keyDown()
+            modifierTap.interrupt()
             return Unmanaged.passUnretained(event)
         }
 
@@ -167,16 +174,34 @@ final class EventTapManager {
             return Unmanaged.passUnretained(event)
         }
 
-        // Globe events always pass through: fn must reach the system and the app.
+        // Modifier events always pass through: fn and the tap's modifiers must
+        // reach the system and the app.
         if type == .flagsChanged {
             let keycode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
-            if globe.flagsChanged(
+            if !Self.shortcutModifierKeycodes.contains(keycode) {
+                // fn or Caps Lock in the middle of a hold makes it a chord.
+                modifierTap.interrupt()
+            }
+            let settings = shortcuts()
+            let recording = recordingShortcut()
+            let secure = IsSecureEventInputEnabled()
+            let now = DispatchTime.now().uptimeNanoseconds
+            let globeTapped = globe.flagsChanged(
                 keycode: keycode,
                 flags: event.flags,
-                enabled: shortcuts().globe,
-                secure: IsSecureEventInputEnabled(),
-                timestamp: DispatchTime.now().uptimeNanoseconds
-            ) {
+                enabled: settings.globe && !recording,
+                secure: secure,
+                timestamp: now
+            )
+            let modifiersTapped = modifierTap.flagsChanged(
+                flags: event.flags,
+                shortcut: settings.shortcut,
+                enabled: settings.custom,
+                secure: secure,
+                timestamp: now,
+                recording: recording
+            )
+            if globeTapped || modifiersTapped {
                 processor.reset()
                 onModeToggle?()
             }
@@ -185,14 +210,18 @@ final class EventTapManager {
 
         if type == .keyDown {
             globe.keyDown()
+            modifierTap.interrupt()
             let keycode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
             let secure = IsSecureEventInputEnabled()
+            let settings = shortcuts()
             switch ModeShortcut.action(
                 keycode: keycode,
                 flags: event.flags,
                 secure: secure,
                 autorepeat: event.getIntegerValueField(.keyboardEventAutorepeat),
-                enabled: shortcuts().optionZ
+                enabled: settings.custom,
+                shortcut: settings.shortcut,
+                recording: recordingShortcut()
             ) {
             case .toggle:
                 processor.reset()
@@ -200,6 +229,11 @@ final class EventTapManager {
                 return nil
             case .consume:
                 return nil
+            case .recordShortcut:
+                // A transformed word would turn Escape into an undo (and teach the
+                // word) instead of cancelling the recording.
+                processor.reset()
+                return Unmanaged.passUnretained(event)
             case .passThrough:
                 break
             }

@@ -78,7 +78,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         english.state = state.mode == .english ? .on : .off
         menu.addItem(english)
 
-        if let hint = ShortcutHint.title(for: state.shortcuts) {
+        if let hint = ShortcutHint.title(for: state.shortcuts, key: state.keyName) {
             let shortcut = NSMenuItem(title: hint, action: nil, keyEquivalent: "")
             shortcut.isEnabled = false
             menu.addItem(shortcut)

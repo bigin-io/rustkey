@@ -50,12 +50,14 @@ struct SecureInputNotice: Equatable {
 }
 
 enum ShortcutHint {
-    static func title(for shortcuts: ShortcutSettings) -> String? {
-        switch (shortcuts.optionZ, shortcuts.globe) {
+    /// `key` gives the character the current layout prints on a keycode.
+    static func title(for shortcuts: ShortcutSettings, key: (UInt16) -> String? = SwitchShortcut.usKey) -> String? {
+        let name = shortcuts.shortcut.name(key: key)
+        switch (shortcuts.custom, shortcuts.globe) {
         case (true, true):
-            return NSLocalizedString("Option+Z or Globe (fn) switches the language", comment: "Menu line")
+            return String(format: NSLocalizedString("%@ or Globe (fn) switches the language", comment: "Menu line; %@ is a shortcut such as Option+Z"), name)
         case (true, false):
-            return NSLocalizedString("Option+Z switches the language", comment: "Menu line")
+            return String(format: NSLocalizedString("%@ switches the language", comment: "Menu line; %@ is a shortcut such as Option+Z"), name)
         case (false, true):
             return NSLocalizedString("Globe (fn) switches the language", comment: "Menu line")
         case (false, false):

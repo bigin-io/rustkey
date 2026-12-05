@@ -10,6 +10,7 @@ cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Tests/LoginItemTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$binary"
@@ -18,6 +19,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \

@@ -461,8 +461,10 @@ enum InterfaceLanguage: CaseIterable {
 }
 
 struct ShortcutSettings: Equatable {
-    var optionZ: Bool
+    /// The chosen shortcut is on (stored as `rustkey.shortcut.optionZ`, its name before it could be chosen).
+    var custom: Bool
     var globe: Bool
+    var shortcut: SwitchShortcut = .optionZ
 }
 
 final class AppState: ObservableObject {
@@ -472,6 +474,10 @@ final class AppState: ObservableObject {
     @Published private(set) var inputMethod: InputMethod = .telex
     @Published private(set) var learnedCount: Int
     @Published private(set) var shortcuts: ShortcutSettings
+    /// While Settings records a shortcut, no shortcut switches the language.
+    @Published private(set) var recordingShortcut = false
+    /// The character the current layout prints on a keycode, for shortcut names.
+    var keyName: (UInt16) -> String? = SwitchShortcut.usKey
     @Published private(set) var showMark: Bool
     @Published private(set) var capitalizeSentences: Bool
     /// Apps with a language chosen for them, by bundle ID.
@@ -520,8 +526,13 @@ final class AppState: ObservableObject {
         toneStyle = ToneStyle(rawValue: defaults.string(forKey: "rustkey.toneStyle") ?? "") ?? .old
         inputMethod = InputMethod(rawValue: defaults.string(forKey: "rustkey.inputMethod") ?? "") ?? .telex
         shortcuts = ShortcutSettings(
-            optionZ: defaults.object(forKey: "rustkey.shortcut.optionZ") as? Bool ?? true,
-            globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true
+            custom: defaults.object(forKey: "rustkey.shortcut.optionZ") as? Bool ?? true,
+            globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true,
+            shortcut: (defaults.object(forKey: "rustkey.shortcut.keycode") as? Int).flatMap { keycode in
+                (defaults.object(forKey: "rustkey.shortcut.modifiers") as? Int).flatMap {
+                    SwitchShortcut(storedKeycode: keycode, storedModifiers: $0)
+                }
+            } ?? .optionZ
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
         capitalizeSentences = defaults.bool(forKey: "rustkey.capitalizeSentences")
@@ -652,8 +663,14 @@ final class AppState: ObservableObject {
 
     func setShortcuts(_ shortcuts: ShortcutSettings) {
         self.shortcuts = shortcuts
-        defaults.set(shortcuts.optionZ, forKey: "rustkey.shortcut.optionZ")
+        defaults.set(shortcuts.custom, forKey: "rustkey.shortcut.optionZ")
         defaults.set(shortcuts.globe, forKey: "rustkey.shortcut.globe")
+        defaults.set(shortcuts.shortcut.storedKeycode, forKey: "rustkey.shortcut.keycode")
+        defaults.set(shortcuts.shortcut.storedModifiers, forKey: "rustkey.shortcut.modifiers")
+    }
+
+    func setRecordingShortcut(_ recording: Bool) {
+        recordingShortcut = recording
     }
 
     func setShowMark(_ showMark: Bool) {

@@ -55,7 +55,7 @@ struct LocalizationTests {
         expect(PermissionNotice.openSettingsTitle, "Mở cài đặt Trợ năng…")
         expect(SecureInputNotice.forSecureInput(true)?.title, "Nhập liệu bảo mật đang bật")
         expect(
-            ShortcutHint.title(for: ShortcutSettings(optionZ: true, globe: true)),
+            ShortcutHint.title(for: ShortcutSettings(custom: true, globe: true)),
             "Nhấn Option+Z hoặc phím Globe (fn) để chuyển ngôn ngữ"
         )
         expect(AppState.statusAccessibilityLabel(for: .vietnamese), "Rustkey: Tiếng Việt")
@@ -70,6 +70,12 @@ struct LocalizationTests {
         expect(InterfaceLanguage.english.title, "English")
         expect(RestartCopy.footer, "Khởi động lại Rustkey để đổi ngôn ngữ.")
         expect(RestartCopy.button, "Khởi động lại ngay")
+        expect(
+            ShortcutHint.title(for: ShortcutSettings(custom: true, globe: false, shortcut: SwitchShortcut(keycode: nil, modifiers: [.control, .shift]))),
+            "Nhấn Control+Shift để chuyển ngôn ngữ"
+        )
+        expect(ShortcutCopy.prompt(nil), "Nhấn tổ hợp phím…")
+        expect(ShortcutCopy.prompt(.needsTwoModifiers), "Nhấn hai phím bổ trợ, như Control+Shift")
     }
 
     static func englishCopy() {
@@ -95,7 +101,7 @@ struct LocalizationTests {
         expect(PermissionNotice.accessibilityMissing.title, "Rustkey needs Accessibility access")
         expect(SecureInputNotice.forSecureInput(true)?.title, "Secure Input is on")
         expect(
-            ShortcutHint.title(for: ShortcutSettings(optionZ: true, globe: true)),
+            ShortcutHint.title(for: ShortcutSettings(custom: true, globe: true)),
             "Option+Z or Globe (fn) switches the language"
         )
         expect(AppState.statusAccessibilityLabel(for: .vietnamese), "Rustkey: Vietnamese")
