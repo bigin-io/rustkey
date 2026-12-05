@@ -50,7 +50,9 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/Rustkey.icns "$app/Contents/Resources/Rustkey.icns"
-cp macos/Assets/rustkey-rk-mark.svg "$app/Contents/Resources/StatusMark.svg"
+for badge in en vi; do
+    cp "macos/Assets/rustkey-badge-$badge.svg" "$app/Contents/Resources/StatusBadge-$badge.svg"
+done
 cp LICENSE ATTRIBUTION.md "$app/Contents/Resources/"
 cp -R macos/Resources/en.lproj macos/Resources/vi.lproj "$app/Contents/Resources/"
 # About opens them in TextEdit; read-only keeps a stray edit out of the sealed bundle.

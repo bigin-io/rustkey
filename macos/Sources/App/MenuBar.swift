@@ -8,26 +8,26 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private let state: AppState
     private let openSettings: () -> Void
     private var modeObserver: AnyCancellable?
-    private var mark: NSImage?
+    private var badges: [StatusMark.Badge: NSImage] = [:]
 
     init(state: AppState, openSettings: @escaping () -> Void) {
         self.state = state
         self.openSettings = openSettings
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
-        mark = Bundle.main.url(forResource: "StatusMark", withExtension: "svg").flatMap(StatusMark.load)
+        for badge in StatusMark.Badge.allCases {
+            badges[badge] = Bundle.main.url(forResource: badge.resource, withExtension: "svg").flatMap(StatusMark.load)
+        }
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
-        // @Published emits before the property is set, so the item is built
-        // from the emitted values, not from `state.mode` or `state.showMark`.
-        modeObserver = state.$mode.combineLatest(state.$showMark).sink { [weak self] mode, showMark in
-            self?.apply(mode, showMark: showMark)
+        modeObserver = StatusMark.contents(of: state, badges: badges).sink { [weak self] mode, content in
+            self?.apply(mode, content)
         }
     }
 
-    private func apply(_ mode: InputMode, showMark: Bool) {
-        switch StatusMark.content(for: mode, mark: mark, showMark: showMark) {
+    private func apply(_ mode: InputMode, _ content: StatusMark.Content) {
+        switch content {
         case .image(let image):
             statusItem.button?.title = ""
             statusItem.button?.image = image
