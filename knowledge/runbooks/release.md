@@ -31,4 +31,4 @@ Gotchas:
 
 - **`gh release create --target` needs the full commit SHA.** A short one fails with `HTTP 422: Invalid target_commitish`. The script passes `git rev-parse HEAD`.
 - **Homebrew 7 trusts a tap's casks only one at a time.** `brew install --cask bigin-io/tap/rustkey` trusts the cask it names, and `brew uninstall` drops that trust again. Before that, `brew audit` and other commands refuse it with "untrusted tap". On a fresh machine, run `brew trust --cask bigin-io/tap/rustkey` first.
-- **To test the cask without touching `/Applications`, install it elsewhere:** `brew install --cask --appdir=<dir> bigin-io/tap/rustkey`. Then `brew uninstall --cask rustkey`, so that Homebrew stops tracking that folder.
+- **To test the cask without touching `/Applications`, install it elsewhere:** `brew install --cask --appdir=<dir> bigin-io/tap/rustkey`. Then `brew uninstall --cask rustkey`, so that Homebrew stops tracking that folder. The cask's `uninstall quit: "dev.rustkey.app"` also quits any running Rustkey, a dev build included, so relaunch it afterwards.
