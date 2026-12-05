@@ -91,7 +91,7 @@ struct GeneralPane: View {
                 ))
             }
             Section("Menu bar") {
-                Toggle("Show the Rustkey mark", isOn: Binding(
+                Toggle(MenuBarCopy.showBadge, isOn: Binding(
                     get: { state.showMark },
                     set: { state.setShowMark($0) }
                 ))
@@ -129,6 +129,10 @@ struct GeneralPane: View {
         }
         .pickerStyle(.menu)
     }
+}
+
+enum MenuBarCopy {
+    static let showBadge = NSLocalizedString("Show the language badge", comment: "Settings toggle for the menu bar item")
 }
 
 enum RestartCopy {

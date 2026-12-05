@@ -17,13 +17,16 @@ its own.
   `NSColor.labelColor`, `NSColor.controlAccentColor`, `NSColor.separatorColor`.
 - No raw hex, RGB or opacity for decoration. Light and dark come from the
   system; nothing is styled for one appearance only.
+- One exception: the menu bar's language badges are black at 50% (the box)
+  and 75% (the TELEX/VNI band) opacity. They are template images, so that
+  alpha is all the system keeps, and it tints them for each appearance.
 
 ## Icons
 
 - SF Symbols only, sized by the system: `lock.fill` for Secure Input; the
   Settings tabs `gearshape` (General), `keyboard` (Typing), `command`
   (Shortcuts), `book` (Learned Words) and `info.circle` (About).
-- Two exceptions: the status item's RK mark (`StatusMark.svg`), and the app's
+- Two exceptions: the status item's language badges (`StatusBadge-*.svg`), and the app's
   own icon (`NSApp.applicationIconImage`, 64 pt) at the top of Settings' About
   tab. No emoji as icons and no other custom image assets in the UI.
 
@@ -60,17 +63,18 @@ its own.
   (ready, awaiting approval, refused to add or remove, or a copy outside
   Applications, where the toggle is disabled). A change to these rows refits
   the window, as About's update result does.
-- The menu bar item is one template image: the RK mark
-  (`macos/Assets/rustkey-rk-mark.svg`, bundled as `StatusMark.svg`), 12 pt high
-  and centred on the capitals of the text that follows a 4 pt gap, `VI` / `EN`
-  in the system font, semibold, at the menu bar's size. Drawn together because the button centres an
-  image and a title separately. Without the mark (Settings' "Show the Rustkey
-  mark" off, or the file missing) the title is the text `VI` / `EN`.
+- The menu bar item is one template image, 16 pt square: the language badge
+  for the frontmost app's mode and the input method, `EN`, or `VI` over a
+  band reading `TELEX` or `VNI` (`macos/Assets/rustkey-badge-*.svg`, bundled
+  as `StatusBadge-*.svg`). The letters are holes in the box, which is black at
+  50% opacity and the band at 75%, so the menu bar tints it for light, dark
+  and the highlighted item. Without the badge (Settings' "Show the language
+  badge" off, or the file missing) the title is the text `VI` / `EN`.
 
 ## Components and states
 
-- `NSStatusItem` with the mark-and-text image (the text `VI` / `EN` alone when
-  the mark is missing), and an accessibility label naming the
+- `NSStatusItem` with the badge (the text `VI` / `EN` when the badge is off or
+  missing), and an accessibility label naming the
   language ("Rustkey: Vietnamese" / "Rustkey: English").
 - `NSMenu` items: a check mark on the active language, a disabled Secure Input
   lock item plus its hint, Settings, Quit. The Secure Input item is present only
@@ -105,7 +109,7 @@ its own.
   both fields hold text, does nothing while only one does, and is Done when both
   are empty. Changing the Shortcut field away from the selected row clears the
   selection.
-- The status item's title, its accessibility label and the menu check marks
+- The status item's badge or title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins until it is
   forgotten in General → Remembered apps.
@@ -113,8 +117,8 @@ its own.
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
   hint naming the shortcuts that are on ("Option+Z or Globe (fn) switches the
   language"), absent when both are off.
-- Settings' General tab: the "Menu bar" section holds one system `Toggle`, "Show the Rustkey
-  mark", on by default.
+- Settings' General tab: the "Menu bar" section holds one system `Toggle`, "Show the language
+  badge" ("Hiện biểu tượng ngôn ngữ"), on by default.
 - Settings' Shortcuts tab: the "Switch language with" section holds a system `Toggle` per shortcut,
   both on by default: the chosen shortcut, labelled with its name ("Option+Z",
   "Control+Shift": modifiers in the order Control, Option, Shift, Command, then
@@ -179,7 +183,7 @@ its own.
   its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
 - Fixed terms: Kiểu gõ (input method), Dấu thanh (tone), Từ đã học (learned
-  words), Gõ tắt (abbreviations), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
+  words), Gõ tắt (abbreviations), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Biểu tượng ngôn ngữ (the menu bar's language badge), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
   "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), and Chung
   for the General tab (short, so the five toolbar tabs fit at 380 pt).
 

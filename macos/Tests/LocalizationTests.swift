@@ -76,6 +76,7 @@ struct LocalizationTests {
         )
         expect(ShortcutCopy.prompt(nil), "Nhấn tổ hợp phím…")
         expect(ShortcutCopy.prompt(.needsTwoModifiers), "Nhấn hai phím bổ trợ, như Control+Shift")
+        expect(MenuBarCopy.showBadge, "Hiện biểu tượng ngôn ngữ")
     }
 
     static func englishCopy() {
@@ -105,5 +106,6 @@ struct LocalizationTests {
             "Option+Z or Globe (fn) switches the language"
         )
         expect(AppState.statusAccessibilityLabel(for: .vietnamese), "Rustkey: Vietnamese")
+        expect(MenuBarCopy.showBadge, "Show the language badge")
     }
 }

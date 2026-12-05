@@ -74,7 +74,8 @@ make notarize
 
 ## Menu bar and Settings
 
-Rustkey shows its RK mark followed by `VI` or `EN` for the frontmost app.
+Rustkey shows a badge for the frontmost app's language: `EN`, or `VI` with
+`TELEX` or `VNI` under it for the input method. It takes the menu bar's colour.
 Terminals, IDEs and Adobe apps start in English; choosing a language in the
 menu remembers it for that app, and the switch shortcut (Option+Z unless you
 choose another) or a tap of the Globe (fn) key toggles the current app. A
@@ -88,7 +89,7 @@ so only one copy ever reads the keyboard.
 Settings has five tabs. General holds the default language (for apps without
 a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
-goes back to its default), whether Rustkey opens at login, whether the menu bar shows the Rustkey mark (on by
+goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
 default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
 at first, and Globe, both on by default); Learned Words the count and Clear; About the version, the license,

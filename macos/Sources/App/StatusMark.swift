@@ -1,26 +1,33 @@
 import AppKit
+import Combine
 
 enum StatusMark {
-    static let height: CGFloat = 12
-    private static let gap: CGFloat = 4
+    static let size: CGFloat = 16
 
-    static var font: NSFont {
-        NSFont.systemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .semibold)
+    enum Badge: String, CaseIterable {
+        case english = "en"
+        case vietnameseTelex = "vi-telex"
+        case vietnameseVNI = "vi-vni"
+
+        init(mode: InputMode, method: InputMethod) {
+            switch (mode, method) {
+            case (.english, _): self = .english
+            case (.vietnamese, .telex): self = .vietnameseTelex
+            case (.vietnamese, .vni): self = .vietnameseVNI
+            }
+        }
+
+        var resource: String { "StatusBadge-\(rawValue)" }
     }
 
-    struct Layout {
-        let size: NSSize
-        let baseline: CGFloat
-        let markRect: NSRect
-        let textOrigin: NSPoint
-    }
-
+    // A template image, so the menu bar tints the badge for light, dark and
+    // the highlighted item; the letters are holes, so they show the bar.
     static func load(from url: URL) -> NSImage? {
         guard let image = NSImage(contentsOf: url), image.size.height > 0 else {
             return nil
         }
         image.isTemplate = true
-        image.size = NSSize(width: height * image.size.width / image.size.height, height: height)
+        image.size = NSSize(width: size, height: size)
         return image
     }
 
@@ -29,55 +36,32 @@ enum StatusMark {
         case title(String)
     }
 
-    static func content(for mode: InputMode, mark: NSImage?, showMark: Bool) -> Content {
-        guard showMark, let mark else {
+    static func content(
+        for mode: InputMode,
+        method: InputMethod,
+        badges: [Badge: NSImage],
+        showBadge: Bool
+    ) -> Content {
+        guard showBadge, let badge = badges[Badge(mode: mode, method: method)] else {
             return .title(title(for: mode))
         }
-        return .image(image(for: mode, mark: mark))
+        return .image(badge)
+    }
+
+    // @Published emits before the property is set, so the content is built
+    // from the emitted values, never from the state's properties.
+    static func contents(
+        of state: AppState,
+        badges: [Badge: NSImage]
+    ) -> AnyPublisher<(InputMode, Content), Never> {
+        state.$mode.combineLatest(state.$inputMethod, state.$showMark)
+            .map { mode, method, showBadge in
+                (mode, content(for: mode, method: method, badges: badges, showBadge: showBadge))
+            }
+            .eraseToAnyPublisher()
     }
 
     static func title(for mode: InputMode) -> String {
         AppState.statusTitle(for: mode)
-    }
-
-    // The button centres an image and a title separately, so they never line
-    // up; drawn into one image, the mark is centred on the title's capitals.
-    static func layout(markSize: NSSize, text: String) -> Layout {
-        let textSize = (text as NSString).size(withAttributes: [.font: font])
-        let capMiddle = font.capHeight / 2
-        let baseline = ceil(max(-font.descender, markSize.height / 2 - capMiddle))
-        let markRect = NSRect(
-            x: 0,
-            y: baseline + capMiddle - markSize.height / 2,
-            width: markSize.width,
-            height: markSize.height
-        )
-        let textOrigin = NSPoint(x: markRect.maxX + gap, y: baseline + font.descender)
-        return Layout(
-            size: NSSize(
-                width: ceil(textOrigin.x + textSize.width),
-                height: max(ceil(textOrigin.y + textSize.height), ceil(markRect.maxY))
-            ),
-            baseline: baseline,
-            markRect: markRect,
-            textOrigin: textOrigin
-        )
-    }
-
-    // A template image, so the menu bar tints mark and text for light, dark
-    // and the selected state.
-    static func image(for mode: InputMode, mark: NSImage) -> NSImage {
-        let text = title(for: mode)
-        let layout = layout(markSize: mark.size, text: text)
-        let image = NSImage(size: layout.size, flipped: false) { _ in
-            mark.draw(in: layout.markRect)
-            (text as NSString).draw(
-                at: layout.textOrigin,
-                withAttributes: [.font: font, .foregroundColor: NSColor.black]
-            )
-            return true
-        }
-        image.isTemplate = true
-        return image
     }
 }
